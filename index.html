@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="สร้างเรซูเม่ภาษาไทยหรืออังกฤษ ดูตัวอย่างบนกระดาษ A4 แล้วดาวน์โหลดเป็น Word หรือ PDF ได้ฟรี">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='2' fill='%231E5A70'/%3E%3Crect x='10' y='9' width='12' height='2' fill='white'/%3E%3Crect x='10' y='14' width='12' height='1.5' fill='white'/%3E%3Crect x='10' y='18' width='9' height='1.5' fill='white'/%3E%3C/svg%3E">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Resume Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: a working desk — form column on the left, true-scale A4 sheet on the right; stacks into tabs on phones */
+:root {
+  --bg: #E9ECEF;
+  --panel: #FFFFFF;
+  --panel-2: #F5F7F8;
+  --ink: #18212B;
+  --muted: #5A6572;
+  --line: #D3D9DF;
+  --accent: #1E5A70;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E1EEF2;
+  --danger: #A63A32;
+  --ok: #2F6B45;
+  --shadow: 0 1px 2px rgba(20,30,40,.06), 0 8px 24px rgba(20,30,40,.10);
+  --f-ui: "IBM Plex Sans Thai", "Leelawadee UI", "Segoe UI", Tahoma, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-doc: "Sarabun", "Leelawadee UI", Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171C; --panel: #1A2027; --panel-2: #20272F; --ink: #E3E8EC; --muted: #97A2AE;
+    --line: #2E3741; --accent: #7BB8D0; --accent-ink: #0E1A20; --accent-soft: #1F333C;
+    --danger: #E08378; --ok: #7CC596; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171C; --panel: #1A2027; --panel-2: #20272F; --ink: #E3E8EC; --muted: #97A2AE;
+  --line: #2E3741; --accent: #7BB8D0; --accent-ink: #0E1A20; --accent-soft: #1F333C;
+  --danger: #E08378; --ok: #7CC596; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; }
+* { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.brand span { font-family: var(--f-mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.ctrl { display: flex; align-items: center; gap: 8px; }
+.ctrl-label { font-size: 12px; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.swatches { display: flex; gap: 6px; }
+.sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel);
+  padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap;
+}
+.btn:hover { background: var(--panel-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .55; cursor: progress; }
+.btn svg { width: 15px; height: 15px; }
+.exports { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.tabs { display: none; }
+.work { flex: 1; display: grid; grid-template-columns: minmax(360px, 460px) 1fr; min-height: 0; }
+.form { overflow-y: auto; border-right: 1px solid var(--line); background: var(--panel); padding-block: 12px 40px; padding-inline: 16px; }
+.stage { overflow: auto; padding: 24px 16px 48px; min-width: 0; }
+
+.notice { display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+.notice p { margin: 0; flex: 1; line-height: 1.5; }
+.linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; font-weight: 600; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+
+details.grp { border-bottom: 1px solid var(--line); }
+details.grp > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 8px; padding: 14px 2px;
+  font-weight: 600; font-size: 15px;
+}
+details.grp > summary::-webkit-details-marker { display: none; }
+details.grp > summary::before { content: "›"; display: inline-block; width: 12px; color: var(--muted); transition: transform .15s; }
+details.grp[open] > summary::before { transform: rotate(90deg); }
+summary small { font-family: var(--f-mono); font-size: 11px; color: var(--muted); font-weight: 400; letter-spacing: .03em; }
+.grp-body { display: flex; flex-direction: column; gap: 12px; padding: 0 2px 18px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > label { font-size: 12px; color: var(--muted); }
+.field input[type="text"], .field input[type="email"], .field input[type="tel"], .field textarea, .field select {
+  width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 8px 10px; font-size: 14px;
+}
+.field textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+.hint { font-size: 11.5px; color: var(--muted); }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.date-pair { display: grid; grid-template-columns: 1fr 88px; gap: 6px; }
+.check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+
+.item { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--panel-2); }
+.item-head { display: flex; align-items: center; gap: 8px; }
+.item-head b { flex: 1; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ibtn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
+.ibtn:hover { background: var(--bg); }
+.ibtn.del:hover { color: var(--danger); border-color: var(--danger); }
+.ibtn svg { width: 14px; height: 14px; }
+.add { border: 1px dashed var(--line); background: transparent; border-radius: 10px; padding: 10px; cursor: pointer; color: var(--accent); font-weight: 600; }
+.add:hover { background: var(--accent-soft); }
+
+.photo-row { display: flex; gap: 12px; align-items: center; }
+.photo-thumb { width: 60px; height: 80px; border-radius: 6px; border: 1px dashed var(--line); background: var(--panel-2) center/cover no-repeat; flex: none; display: grid; place-items: center; color: var(--muted); font-size: 11px; }
+.photo-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+
+.danger-zone { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* sheet */
+.sheet-box { margin: 0 auto; position: relative; }
+.stage-meta { display: flex; justify-content: space-between; max-width: 794px; margin: 0 auto 10px; font-family: var(--f-mono); font-size: 11px; color: var(--muted); letter-spacing: .03em; }
+.sheet {
+  --ra: #1F3A5F;
+  position: absolute; top: 0; left: 0; width: 794px; min-height: 1123px; transform-origin: 0 0;
+  background: #FFFFFF; color: #23272C; box-shadow: var(--shadow);
+  padding: 56px 60px; font-family: var(--f-doc); font-size: 14px; line-height: 1.5;
+}
+.r-head { display: flex; gap: 24px; align-items: flex-start; padding-bottom: 6px; }
+.r-id { flex: 1; min-width: 0; }
+.r-name { font-size: 30px; line-height: 1.15; font-weight: 700; color: var(--ra); margin: 0; letter-spacing: -.005em; }
+.r-title { font-size: 16px; font-weight: 500; color: #3C434B; margin-top: 4px; }
+.r-contact { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 10px; font-size: 13px; color: #4A525B; }
+.r-contact span + span::before { content: "|"; color: #B5BCC4; margin: 0 9px; }
+.r-photo { width: 96px; height: 128px; object-fit: cover; border-radius: 3px; flex: none; }
+.r-sec { margin-top: 18px; }
+.r-h { font-size: 13.5px; font-weight: 700; color: var(--ra); letter-spacing: .08em; text-transform: uppercase; border-bottom: 1.5px solid var(--ra); padding-bottom: 3px; margin: 0 0 8px; }
+.r-h.th { letter-spacing: .01em; font-size: 15px; }
+.r-p { margin: 0; }
+.r-entry + .r-entry { margin-top: 12px; }
+.r-top { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.r-role { font-weight: 700; font-size: 14.5px; }
+.r-when { font-size: 13px; color: #5A626B; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.r-org { font-style: italic; color: #4A525B; font-size: 13.5px; }
+.r-list { margin: 4px 0 0; padding-left: 18px; }
+.r-list li { padding-left: 2px; }
+.r-list li + li { margin-top: 1px; }
+.r-kv { display: grid; grid-template-columns: 110px 1fr; gap: 3px 12px; }
+.r-kv dt { font-weight: 600; }
+.r-kv dd { margin: 0; }
+.r-empty { color: #9AA1A9; font-style: italic; }
+.pbreak { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed #C9772E; pointer-events: none; }
+.pbreak span { position: absolute; right: 8px; top: -18px; font-family: var(--f-mono); font-size: 10.5px; color: #C9772E; background: #FFFFFF; padding: 0 4px; }
+
+/* polish with Claude */
+.field-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.field-top label { font-size: 12px; color: var(--muted); }
+.ai-btn {
+  display: none; align-items: center; gap: 5px; border: 1px solid var(--accent); background: transparent; color: var(--accent);
+  border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.ai-btn svg { width: 12px; height: 12px; }
+.ai-btn:hover { background: var(--accent-soft); }
+.ai-btn:disabled { opacity: .5; cursor: progress; }
+.ai-on .ai-btn { display: inline-flex; }
+.ai-only { display: none; }
+.ai-on .ai-only { display: block; }
+.ai-on.ai-manual .ai-auto, .ai-on:not(.ai-manual) .ai-copymode { display: none; }
+a.btn { text-decoration: none; color: inherit; }
+.ai-panel { border: 1px solid var(--accent); border-radius: 10px; background: var(--panel); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ai-status { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.ai-status p { margin: 0; flex: 1; line-height: 1.5; }
+.ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+.ai-label { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+.ai-old { font-size: 12.5px; color: var(--muted); white-space: pre-wrap; line-height: 1.5; margin: 0; max-height: 7.5em; overflow: auto; }
+.ai-new { width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; background: var(--accent-soft); line-height: 1.5; resize: vertical; min-height: 90px; font-size: 14px; }
+.ai-changes { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+.ai-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ai-err { color: var(--danger); }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 9px 16px; border-radius: 8px; font-size: 13px; box-shadow: var(--shadow); z-index: 10; max-width: calc(100% - 32px); }
+
+@media (max-width: 900px) {
+  .work { grid-template-columns: 1fr; }
+  .tabs { display: flex; gap: 0; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; border: 1px solid var(--line); background: var(--panel); padding: 8px; cursor: pointer; font-weight: 600; }
+  .tabs button:first-child { border-radius: 8px 0 0 8px; }
+  .tabs button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .work[data-view="form"] .stage { display: none; }
+  .work[data-view="preview"] .form { display: none; }
+  .form { border-right: 0; }
+  .brand span { display: none; }
+}
+@media (max-width: 480px) {
+  .row, .dates { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand"><b>Resume Desk</b><span>A4 · 210 × 297 mm</span></div>
+    <div class="ctrl">
+      <span class="ctrl-label">หัวข้อ</span>
+      <div class="seg" role="group" aria-label="ภาษาหัวข้อในเรซูเม่">
+        <button type="button" id="lang-en" data-lang="en">English</button>
+        <button type="button" id="lang-th" data-lang="th">ไทย</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <span class="ctrl-label">สี</span>
+      <div class="swatches" id="swatches" role="group" aria-label="สีหลักของเรซูเม่"></div>
+    </div>
+    <div class="exports">
+      <button type="button" class="btn" id="btn-docx">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/><path d="M6 8l.8 4L8 9.5 9.2 12l.8-4"/></svg>
+        Word (.docx)
+      </button>
+      <button type="button" class="btn primary" id="btn-pdf">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8m0 0L5 7m3 3l3-3"/><path d="M2.5 11v2.5h11V11"/></svg>
+        PDF
+      </button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-form" aria-selected="true">กรอกข้อมูล</button>
+    <button type="button" role="tab" id="tab-preview" aria-selected="false">ดูตัวอย่าง</button>
+  </div>
+
+  <main class="work" id="work" data-view="form">
+    <section class="form" id="form" aria-label="แบบฟอร์มข้อมูลเรซูเม่"></section>
+    <section class="stage" id="stage" aria-label="ตัวอย่างเรซูเม่">
+      <div class="stage-meta"><span id="meta-pages">1 หน้า</span><span>เส้นประสีส้ม = จุดขึ้นหน้าใหม่ใน PDF</span></div>
+      <div class="sheet-box" id="sheet-box"><div class="sheet" id="sheet"></div></div>
+    </section>
+  </main>
+</div>
+<input type="file" id="photo-input" accept="image/*" hidden>
+<input type="file" id="json-input" accept=".json,application/json" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+(function () {
+  "use strict";
+  const STORE_KEY = "resume-desk-v1";
+  const ACCENTS = [
+    { id: "navy", name: "กรมท่า", hex: "#1F3A5F" },
+    { id: "forest", name: "เขียวเข้ม", hex: "#2E5E4E" },
+    { id: "wine", name: "แดงเลือดหมู", hex: "#7A2E3A" },
+    { id: "graphite", name: "เทาดำ", hex: "#353B42" }
+  ];
+  const MONTHS = {
+    en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    th: ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."]
+  };
+  const LABELS = {
+    en: { summary: "Professional Summary", exp: "Work Experience", edu: "Education", skills: "Skills", languages: "Languages", certs: "Certifications & Training", present: "Present", skillLbl: "Skills", langLbl: "Languages" },
+    th: { summary: "สรุปคุณสมบัติ", exp: "ประสบการณ์ทำงาน", edu: "การศึกษา", skills: "ทักษะ", languages: "ภาษา", certs: "ใบรับรองและการอบรม", present: "ปัจจุบัน", skillLbl: "ทักษะ", langLbl: "ภาษา" }
+  };
+  const PAGE_H = 1123, M_TOP = 56, M_BOT = 56, SHEET_W = 794;
+
+  function sample() {
+    return {
+      isSample: true, lang: "en", accent: "navy", photo: null,
+      name: "Kanya Wongsiri", title: "Production Planning Officer",
+      phone: "081-234-5678", email: "kanya.w@example.com", location: "Chonburi, Thailand", link: "linkedin.com/in/kanya-w",
+      summary: "Operations professional with 5 years in automotive parts logistics and warehouse planning. Builds production and material plans that keep lines supplied, and turns shop-floor data into weekly Excel and Power BI reports that managers act on.",
+      exp: [
+        { role: "Production Planner", company: "Siam Components Co., Ltd.", place: "Rayong", sm: "3", sy: "2022", em: "", ey: "", current: true,
+          bullets: "Build the weekly master production schedule for 3 assembly lines covering 1,200 SKUs\nCut changeover losses by 18% by resequencing jobs with line leaders\nMaintain MRP parameters in SAP PP and flag material shortages two weeks ahead" },
+        { role: "Warehouse Supervisor", company: "Eastern Logistics Co., Ltd.", place: "Chonburi", sm: "6", sy: "2019", em: "2", ey: "2022", current: false,
+          bullets: "Led a team of 14 across receiving, put-away and picking\nRaised picking accuracy from 98.1% to 99.6% with a scan-to-confirm routine\nRan daily 5S audits and monthly cycle counts" }
+      ],
+      edu: [ { degree: "B.B.A. in Logistics Management", school: "Example University", sy: "2015", ey: "2019", detail: "GPA 3.21" } ],
+      skills: "SAP PP / MM, MRP & capacity planning, Excel (Power Query, PivotTable), Power BI, Lean / 5S, Python (basic)",
+      languages: "Thai (native), English (professional working)",
+      certs: [ { name: "Lean Six Sigma Yellow Belt", org: "Technology Promotion Association", year: "2023" } ]
+    };
+  }
+  function blank() {
+    return { isSample: false, lang: state.lang, accent: state.accent, photo: null, name: "", title: "", phone: "", email: "", location: "", link: "", summary: "",
+      exp: [newExp()], edu: [newEdu()], skills: "", languages: "", certs: [] };
+  }
+  function newExp() { return { role: "", company: "", place: "", sm: "", sy: "", em: "", ey: "", current: false, bullets: "" }; }
+  function newEdu() { return { degree: "", school: "", sy: "", ey: "", detail: "" }; }
+  function newCert() { return { name: "", org: "", year: "" }; }
+
+  let state = null;
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) state = JSON.parse(raw); } catch (e) { state = null; }
+  if (!state || typeof state !== "object") state = sample();
+
+  let saveTimer = null;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }, 300);
+  }
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const lines = (s) => String(s || "").split(/\n+/).map((x) => x.replace(/^[\s•\-–*]+/, "").trim()).filter(Boolean);
+  const accentHex = () => (ACCENTS.find((a) => a.id === state.accent) || ACCENTS[0]).hex;
+
+  function fmtDate(m, y) {
+    if (!y) return "";
+    const lang = state.lang;
+    const yr = lang === "th" ? String(Number(y) + 543) : y;
+    const mo = m ? MONTHS[lang][Number(m) - 1] + " " : "";
+    return mo + yr;
+  }
+  function range(sm, sy, em, ey, current) {
+    const a = fmtDate(sm, sy);
+    const b = current ? LABELS[state.lang].present : fmtDate(em, ey);
+    if (a && b) return a + " – " + b;
+    return a || b;
+  }
+
+  /* ---------- toast ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+
+  /* ---------- form ---------- */
+  const years = (() => { const now = new Date().getFullYear() + 6; const out = []; for (let y = now; y >= now - 55; y--) out.push(y); return out; })();
+  function monthSelect(id, val) {
+    return `<select id="${id}" aria-label="เดือน"><option value="">เดือน</option>${MONTHS.th.map((m, i) => `<option value="${i + 1}"${String(val) === String(i + 1) ? " selected" : ""}>${m}</option>`).join("")}</select>`;
+  }
+  function yearSelect(id, val) {
+    return `<select id="${id}" aria-label="ปี ค.ศ."><option value="">ปี</option>${years.map((y) => `<option value="${y}"${String(val) === String(y) ? " selected" : ""}>${y}</option>`).join("")}</select>`;
+  }
+  function txt(id, label, val, opts) {
+    opts = opts || {};
+    return `<div class="field"><label for="${id}">${label}</label><input type="${opts.type || "text"}" id="${id}" value="${esc(val)}" placeholder="${esc(opts.ph || "")}" autocomplete="off"></div>`;
+  }
+  const ICON = {
+    up: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10l4-4 4 4"/></svg>',
+    down: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"/></svg>',
+    del: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>'
+  };
+  function itemHead(kind, i, n, label) {
+    return `<div class="item-head"><b>${esc(label)}</b>
+      <button type="button" class="ibtn" data-act="up" data-kind="${kind}" data-i="${i}" aria-label="เลื่อนขึ้น"${i === 0 ? " disabled" : ""}>${ICON.up}</button>
+      <button type="button" class="ibtn" data-act="down" data-kind="${kind}" data-i="${i}" aria-label="เลื่อนลง"${i === n - 1 ? " disabled" : ""}>${ICON.down}</button>
+      <button type="button" class="ibtn del" data-act="del" data-kind="${kind}" data-i="${i}" aria-label="ลบรายการนี้">${ICON.del}</button></div>`;
+  }
+
+  /* ---------- polish with Claude (sample capability) ---------- */
+  const SPARK = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>';
+  const ai = { fn: null, panels: {} };
+  function fieldTop(forId, label, key) {
+    return `<div class="field-top"><label for="${forId}">${label}</label><button type="button" class="ai-btn" data-act="ai" data-key="${key}" title="ช่วยปรับภาษาให้อ่านลื่นขึ้น">${SPARK}เกลาภาษา</button></div>`;
+  }
+  function aiGet(key) {
+    if (key === "summary") return state.summary || "";
+    const m = key.match(/^exp-(\d+)-bullets$/); const e = m && state.exp[Number(m[1])];
+    return e ? e.bullets || "" : "";
+  }
+  function aiSet(key, val) {
+    if (key === "summary") state.summary = val;
+    else { const m = key.match(/^exp-(\d+)-bullets$/); const e = m && state.exp[Number(m[1])]; if (e) e.bullets = val; }
+    const ta = $("#" + (key === "summary" ? "f-summary" : key)); if (ta) ta.value = val;
+  }
+  function aiPanelHtml(key) {
+    const p = ai.panels[key]; if (!p) return "";
+    let inner = "";
+    if (p.status === "manual") {
+      inner = `
+        <div><div class="ai-label">1 · คัดลอกคำสั่งนี้</div><textarea class="ai-new" id="ai-prompt-${key}" rows="4" readonly style="background:var(--panel-2);font-size:12.5px">${esc(p.prompt)}</textarea></div>
+        <div class="ai-actions"><button type="button" class="btn primary" data-act="ai-copy" data-key="${key}">คัดลอกคำสั่ง</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">เปิด Claude</a><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">เปิด ChatGPT</a><a class="btn" href="https://gemini.google.com/" target="_blank" rel="noopener">เปิด Gemini</a></div>
+        <p class="hint" style="margin:0;line-height:1.5">2 · วางคำสั่งในแชต AI ที่คุณใช้อยู่ (ใช้บัญชีฟรีได้) แล้วคัดลอกคำตอบกลับมา</p>
+        <div><div class="ai-label">3 · วางคำตอบที่ได้ตรงนี้</div><textarea class="ai-new" id="ai-new-${key}" rows="4" placeholder="วางข้อความที่เกลาแล้ว"></textarea></div>
+        <div class="ai-actions">
+          <button type="button" class="btn primary" data-act="ai-apply" data-key="${key}">ใช้ข้อความนี้</button>
+          <button type="button" class="btn" data-act="ai-close" data-key="${key}">ปิด</button>
+        </div>`;
+    } else if (p.status === "loading") {
+      inner = `<div class="ai-status"><span class="ai-dot"></span><p>${p.streamed ? "กำลังเขียนข้อความใหม่…" : "Claude กำลังอ่านและเกลาภาษา อาจใช้เวลาสักครู่"}</p><button type="button" class="btn" data-act="ai-stop" data-key="${key}">หยุด</button></div>`;
+    } else if (p.status === "error") {
+      inner = `<div class="ai-status"><p class="ai-err">${esc(p.msg)}</p></div><div class="ai-actions">${p.retry ? `<button type="button" class="btn" data-act="ai-again" data-key="${key}">ลองอีกครั้ง</button>` : ""}<button type="button" class="btn" data-act="ai-close" data-key="${key}">ปิด</button></div>`;
+    } else {
+      const same = p.text.trim() === p.original.trim();
+      inner = `
+        <div><div class="ai-label">เดิม</div><p class="ai-old">${esc(p.original)}</p></div>
+        <div><div class="ai-label">ข้อเสนอจาก Claude · แก้ต่อได้ก่อนกดใช้</div><textarea class="ai-new" id="ai-new-${key}" rows="${Math.min(8, Math.max(3, p.text.split("\n").length + 1))}">${esc(p.text)}</textarea></div>
+        ${same ? `<p class="hint" style="margin:0">ข้อความเดิมอ่านดีอยู่แล้ว ไม่ต้องแก้</p>` : ""}
+        ${p.changes.length ? `<div><div class="ai-label">สิ่งที่ปรับ</div><ul class="ai-changes">${p.changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
+        <div class="ai-actions">
+          <button type="button" class="btn primary" data-act="ai-apply" data-key="${key}">ใช้ข้อความนี้</button>
+          <button type="button" class="btn" data-act="ai-again" data-key="${key}">ขออีกแบบ</button>
+          <button type="button" class="btn" data-act="ai-close" data-key="${key}">ไม่ใช้</button>
+        </div>`;
+    }
+    return `<div class="ai-panel" id="ai-${key}" aria-live="polite">${inner}</div>`;
+  }
+  function aiRefresh(key) {
+    const old = $("#ai-" + key); const html = aiPanelHtml(key);
+    if (old) { if (html) old.outerHTML = html; else old.remove(); return; }
+    if (!html) return;
+    const ta = $("#" + (key === "summary" ? "f-summary" : key)); const field = ta && ta.closest(".field");
+    if (field) field.insertAdjacentHTML("afterend", html);
+  }
+  function aiCloseAll() {
+    Object.keys(ai.panels).forEach((k) => { const p = ai.panels[k]; if (p && p.ctl) p.ctl.abort(); });
+    ai.panels = {};
+  }
+  function aiPrompt(key, text, plain) {
+    const s = state; const isBullets = key !== "summary";
+    const m = key.match(/^exp-(\d+)-bullets$/); const e = m ? s.exp[Number(m[1])] : null;
+    const ctx = [
+      s.title ? `Target position: ${s.title}` : "",
+      isBullets ? `Section: work experience bullet points for the role "${e && e.role || "?"}" at "${e && e.company || "?"}" (${e && e.current ? "current job, so use present tense in English" : "previous job, so use past tense in English"})` : "Section: professional summary at the top of the resume (2-4 sentences)"
+    ].filter(Boolean).join("\n");
+    return `You are an experienced resume editor helping a job seeker in Thailand. Polish the resume text below so it reads naturally and professionally.
+
+Rules:
+- Keep the SAME language as the original. Thai stays Thai, English stays English. Do not translate. In Thai text, keep technical terms and tool names (SAP, Excel, MRP) in English as written.
+- Fix grammar, spelling, unnatural or awkward phrasing, and weak word choice. Make it concise.
+- English: no "I", "my" or "me"; start bullet points with a strong action verb; do not end bullet points with a period.
+- Thai: use formal resume Thai that is short and direct; no pronouns such as ฉัน, ผม, ดิฉัน; avoid spoken fillers.
+- Never invent facts, numbers, tools, employers or achievements that are not in the original. Keep every number and name exactly.
+${isBullets ? "- Return one bullet point per line, without bullet symbols or numbering. Keep the same number of bullet points unless two say the same thing." : "- Return one paragraph."}
+- If the original is already good, return it with minimal changes.
+
+${ctx}
+
+Original text:
+"""
+${text}
+"""
+
+${plain ? `Reply with only the polished text, with no heading, explanation, quotes or code block, so it can be pasted straight into the resume.` : `Reply with only a JSON object in this shape:
+{"text": "<the polished text>", "changes": ["<one short explanation in Thai of what you changed and why>"]}
+Give at most 4 items in "changes", written in Thai, each under 25 words. Use an empty array if nothing needed changing.`}`;
+  }
+  const AI_HIDE = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"];
+  function aiErrorText(code) {
+    if (AI_HIDE.includes(code)) return "หน้านี้ยังไม่ได้รับอนุญาตให้ใช้ Claude ฟีเจอร์เกลาภาษาจึงใช้ไม่ได้ในตอนนี้";
+    if (code === "rate_limited") return "เรียกใช้ถี่เกินไป หรือถึงขีดจำกัดการใช้งาน Claude ของบัญชีแล้ว ลองใหม่ภายหลัง";
+    if (code === "session_expired") return "เซสชันหมดอายุ กรุณาเข้าสู่ระบบ Claude ใหม่แล้วลองอีกครั้ง";
+    if (code === "refused") return "Claude ปรับข้อความนี้ไม่ได้ ลองแก้ข้อความเล็กน้อยแล้วกดใหม่";
+    if (code === "prompt_too_large") return "ข้อความยาวเกินไป ลองแบ่งให้สั้นลง";
+    return "ได้คำตอบไม่ครบ ลองกดอีกครั้ง";
+  }
+  function aiManual(key, original) {
+    ai.panels[key] = { status: "manual", original, prompt: aiPrompt(key, original, true), text: "", changes: [] };
+    aiRefresh(key);
+  }
+  function setAiMode() {
+    const app = $(".app"); app.classList.add("ai-on"); app.classList.toggle("ai-manual", !ai.fn);
+  }
+  async function aiRun(key, fresh) {
+    const original = aiGet(key).trim();
+    if (!original) { toast("พิมพ์ข้อความก่อน แล้วค่อยกดเกลาภาษา"); return; }
+    const prev = ai.panels[key]; if (prev && prev.ctl) prev.ctl.abort();
+    if (!ai.fn) { aiManual(key, original); return; }
+    const ctl = new AbortController();
+    const p = { status: "loading", original, ctl, streamed: false, text: "", changes: [] };
+    ai.panels[key] = p; aiRefresh(key);
+    try {
+      const opts = { signal: ctl.signal, onText: () => { if (!p.streamed && ai.panels[key] === p) { p.streamed = true; aiRefresh(key); } } };
+      if (fresh) opts.cache = false;
+      const res = await ai.fn.json(aiPrompt(key, original), opts);
+      if (ai.panels[key] !== p) return;
+      const text = res && typeof res.text === "string" ? res.text.trim() : "";
+      if (!text) throw { code: "invalid_json" };
+      p.status = "done"; p.ctl = null;
+      p.text = key === "summary" ? text : lines(text).join("\n");
+      p.changes = Array.isArray(res.changes) ? res.changes.map(String).filter(Boolean).slice(0, 4) : [];
+      aiRefresh(key);
+    } catch (err) {
+      if (ai.panels[key] !== p) return;
+      const code = err && err.code;
+      if (code === "cancelled") { delete ai.panels[key]; aiRefresh(key); return; }
+      if (AI_HIDE.includes(code)) { ai.fn = null; setAiMode(); aiManual(key, original); return; }
+      p.status = "error"; p.ctl = null; p.msg = aiErrorText(code); p.retry = !AI_HIDE.includes(code) && code !== "session_expired";
+      aiRefresh(key);
+    }
+  }
+  function aiClick(act, key) {
+    const p = ai.panels[key];
+    if (act === "ai") aiRun(key, false);
+    else if (act === "ai-again") aiRun(key, true);
+    else if (act === "ai-stop") { if (p && p.ctl) p.ctl.abort(); }
+    else if (act === "ai-copy") {
+      const box = $("#ai-prompt-" + key); const text = p ? p.prompt : "";
+      const fallback = () => { if (box) { box.focus(); box.select(); } toast("เลือกข้อความให้แล้ว กด Ctrl+C หรือ คัดลอก"); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast("คัดลอกคำสั่งแล้ว ไปวางในแชต AI ได้เลย"), fallback);
+        else fallback();
+      } catch (e) { fallback(); }
+    }
+    else if (act === "ai-close") { delete ai.panels[key]; aiRefresh(key); }
+    else if (act === "ai-apply") {
+      const box = $("#ai-new-" + key); let val = (box ? box.value : (p && p.text) || "").trim();
+      if (!val) { toast("วางคำตอบจากแชต AI ก่อน แล้วค่อยกดใช้"); return; }
+      val = val.replace(/^```[a-z]*\n?|\n?```$/g, "").trim();
+      if (key !== "summary") val = lines(val).join("\n");
+      aiSet(key, val); delete ai.panels[key]; aiRefresh(key); persist(); renderPreview(); toast("ใช้ข้อความใหม่แล้ว");
+    }
+  }
+  setAiMode();
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("sample").then((fn) => { if (fn) { ai.fn = fn; setAiMode(); } }).catch(() => {});
+  }
+
+  const openGroups = { personal: true, summary: true, exp: true, edu: false, skills: false, certs: false };
+  function renderForm() {
+    const s = state;
+    const grp = (key, title, sub, body) => `<details class="grp" data-key="${key}"${openGroups[key] ? " open" : ""}><summary>${title}<small>${sub}</small></summary><div class="grp-body">${body}</div></details>`;
+
+    const personal = `
+      <div class="photo-row">
+        <div class="photo-thumb" id="photo-thumb" style="${s.photo ? `background-image:url('${s.photo}')` : ""}">${s.photo ? "" : "3 : 4"}</div>
+        <div class="photo-actions">
+          <button type="button" class="btn" data-act="photo">${s.photo ? "เปลี่ยนรูป" : "ใส่รูปถ่าย"}</button>
+          ${s.photo ? '<button type="button" class="linkbtn" data-act="photo-del">เอารูปออก</button>' : '<span class="hint">ไม่บังคับ · ครอปเป็น 3:4 ให้อัตโนมัติ</span>'}
+        </div>
+      </div>
+      ${txt("f-name", "ชื่อ–นามสกุล", s.name, { ph: "เช่น Somchai Jaidee" })}
+      ${txt("f-title", "ตำแหน่งที่สมัคร", s.title, { ph: "เช่น Production Planner" })}
+      <div class="row">${txt("f-phone", "เบอร์โทร", s.phone, { type: "tel" })}${txt("f-email", "อีเมล", s.email, { type: "email" })}</div>
+      <div class="row">${txt("f-location", "ที่อยู่ (จังหวัด/ประเทศ)", s.location)}${txt("f-link", "LinkedIn / เว็บไซต์", s.link)}</div>`;
+
+    const summary = `<div class="field">${fieldTop("f-summary", "สรุปตัวเอง 2–4 ประโยค", "summary")}<textarea id="f-summary" rows="4">${esc(s.summary)}</textarea><span class="hint">บอกว่าคุณเป็นใคร เก่งเรื่องอะไร และจะช่วยงานตำแหน่งนี้อย่างไร</span></div>${aiPanelHtml("summary")}`;
+
+    const exp = s.exp.map((e, i) => `
+      <div class="item">${itemHead("exp", i, s.exp.length, e.role || e.company || "ประสบการณ์ " + (i + 1))}
+        ${txt(`exp-${i}-role`, "ตำแหน่ง", e.role)}
+        <div class="row">${txt(`exp-${i}-company`, "บริษัท", e.company)}${txt(`exp-${i}-place`, "สถานที่", e.place)}</div>
+        <div class="dates">
+          <div class="field"><label>เริ่ม</label><div class="date-pair">${monthSelect(`exp-${i}-sm`, e.sm)}${yearSelect(`exp-${i}-sy`, e.sy)}</div></div>
+          <div class="field"><label>สิ้นสุด</label><div class="date-pair">${monthSelect(`exp-${i}-em`, e.em)}${yearSelect(`exp-${i}-ey`, e.ey)}</div></div>
+        </div>
+        <label class="check"><input type="checkbox" id="exp-${i}-current"${e.current ? " checked" : ""}> ยังทำงานที่นี่อยู่</label>
+        <div class="field">${fieldTop(`exp-${i}-bullets`, "ผลงาน / หน้าที่ (บรรทัดละ 1 ข้อ)", `exp-${i}-bullets`)}<textarea id="exp-${i}-bullets" rows="4">${esc(e.bullets)}</textarea><span class="hint">ขึ้นต้นด้วยคำกริยา และใส่ตัวเลขถ้ามี เช่น ลดเวลา 18%</span></div>
+        ${aiPanelHtml(`exp-${i}-bullets`)}
+      </div>`).join("") + `<button type="button" class="add" data-act="add" data-kind="exp">+ เพิ่มประสบการณ์ทำงาน</button>`;
+
+    const edu = s.edu.map((e, i) => `
+      <div class="item">${itemHead("edu", i, s.edu.length, e.degree || e.school || "การศึกษา " + (i + 1))}
+        ${txt(`edu-${i}-degree`, "วุฒิ / สาขา", e.degree, { ph: "เช่น B.B.A. in Logistics Management" })}
+        ${txt(`edu-${i}-school`, "สถาบัน", e.school)}
+        <div class="dates">
+          <div class="field"><label for="edu-${i}-sy">ปีที่เข้า</label>${yearSelect(`edu-${i}-sy`, e.sy)}</div>
+          <div class="field"><label for="edu-${i}-ey">ปีที่จบ</label>${yearSelect(`edu-${i}-ey`, e.ey)}</div>
+        </div>
+        ${txt(`edu-${i}-detail`, "รายละเอียดเพิ่มเติม", e.detail, { ph: "เช่น GPA 3.25, เกียรตินิยม" })}
+      </div>`).join("") + `<button type="button" class="add" data-act="add" data-kind="edu">+ เพิ่มการศึกษา</button>`;
+
+    const skills = `
+      <div class="field"><label for="f-skills">ทักษะ (คั่นด้วยจุลภาค ,)</label><textarea id="f-skills" rows="3">${esc(s.skills)}</textarea></div>
+      <div class="field"><label for="f-languages">ภาษา</label><input type="text" id="f-languages" value="${esc(s.languages)}" placeholder="เช่น Thai (native), English (good)"></div>`;
+
+    const certs = s.certs.map((c, i) => `
+      <div class="item">${itemHead("certs", i, s.certs.length, c.name || "ใบรับรอง " + (i + 1))}
+        ${txt(`certs-${i}-name`, "ชื่อหลักสูตร / ใบรับรอง", c.name)}
+        <div class="row">${txt(`certs-${i}-org`, "ผู้ออก", c.org)}<div class="field"><label for="certs-${i}-year">ปี</label>${yearSelect(`certs-${i}-year`, c.year)}</div></div>
+      </div>`).join("") + `<button type="button" class="add" data-act="add" data-kind="certs">+ เพิ่มใบรับรอง / การอบรม</button>`;
+
+    const note = s.isSample ? `<div class="notice"><p>นี่คือ<b>ข้อมูลตัวอย่าง</b> ลองแก้ดูได้เลย หรือ <button type="button" class="linkbtn" data-act="clear">ล้างแล้วเริ่มกรอกของตัวเอง</button></p></div>` : "";
+
+    $("#form").innerHTML = note +
+      grp("personal", "ข้อมูลส่วนตัว", "PERSONAL", personal) +
+      grp("summary", "สรุปคุณสมบัติ", "SUMMARY", summary) +
+      grp("exp", "ประสบการณ์ทำงาน", "EXPERIENCE · " + s.exp.length, exp) +
+      grp("edu", "การศึกษา", "EDUCATION · " + s.edu.length, edu) +
+      grp("skills", "ทักษะและภาษา", "SKILLS", skills) +
+      grp("certs", "ใบรับรองและการอบรม", "CERTIFICATES · " + s.certs.length, certs) +
+      `<div class="danger-zone">
+        <button type="button" class="btn" data-act="json-save">บันทึกข้อมูล (.json)</button>
+        <button type="button" class="btn" data-act="json-load">เปิดไฟล์ข้อมูล</button>
+        <button type="button" class="btn" data-act="clear">เริ่มใหม่</button>
+      </div>
+      <p class="hint" style="margin-top:10px;line-height:1.5">ข้อมูลที่กรอกจะจำไว้ในเบราว์เซอร์นี้เท่านั้น ถ้าจะย้ายเครื่องหรือเก็บสำรอง ให้กด "บันทึกข้อมูล" แล้วเปิดไฟล์นั้นภายหลัง</p>
+      <p class="hint ai-only ai-auto" style="margin-top:6px;line-height:1.5">ปุ่ม "เกลาภาษา" ส่งเฉพาะข้อความในช่องนั้นให้ Claude และใช้โควตาการใช้งาน Claude ของบัญชีคุณ ครั้งแรกจะมีหน้าต่างขออนุญาตก่อน</p>
+      <p class="hint ai-only ai-copymode" style="margin-top:6px;line-height:1.5">ปุ่ม "เกลาภาษา" จะเตรียมคำสั่งให้คัดลอกไปวางในแชต AI ที่คุณใช้ เช่น Claude, ChatGPT หรือ Gemini แล้วนำคำตอบกลับมาวาง ข้อมูลของคุณไม่ถูกส่งไปไหนจนกว่าคุณจะวางเอง</p>`;
+    s.exp.forEach((e, i) => { if (e.current) { const a = $(`#exp-${i}-em`), b = $(`#exp-${i}-ey`); if (a) a.disabled = true; if (b) b.disabled = true; } });
+  }
+
+  const TOP_FIELDS = { "f-name": "name", "f-title": "title", "f-phone": "phone", "f-email": "email", "f-location": "location", "f-link": "link", "f-summary": "summary", "f-skills": "skills", "f-languages": "languages" };
+  function onInput(ev) {
+    const el = ev.target; const id = el.id; if (!id) return;
+    if (TOP_FIELDS[id]) { state[TOP_FIELDS[id]] = el.value; }
+    else {
+      const m = id.match(/^(exp|edu|certs)-(\d+)-(\w+)$/); if (!m) return;
+      const item = state[m[1]][Number(m[2])]; if (!item) return;
+      item[m[3]] = el.type === "checkbox" ? el.checked : el.value;
+      if (m[1] === "exp" && m[3] === "current") {
+        $(`#exp-${m[2]}-em`).disabled = el.checked; $(`#exp-${m[2]}-ey`).disabled = el.checked;
+      }
+    }
+    persist(); schedulePreview();
+  }
+
+  function onClick(ev) {
+    const b = ev.target.closest("[data-act]"); if (!b) return;
+    const act = b.dataset.act, kind = b.dataset.kind, i = Number(b.dataset.i);
+    if (act.indexOf("ai") === 0) { aiClick(act, b.dataset.key); return; }
+    if (act === "del" || act === "up" || act === "down" || (act === "clear" && b.dataset.armed === "1")) aiCloseAll();
+    if (act === "add") {
+      state[kind].push(kind === "exp" ? newExp() : kind === "edu" ? newEdu() : newCert());
+      openGroups[kind] = true; commit(true);
+      const last = state[kind].length - 1;
+      const f = $(`#${kind}-${last}-${kind === "exp" ? "role" : kind === "edu" ? "degree" : "name"}`); if (f) f.focus();
+    } else if (act === "del") {
+      state[kind].splice(i, 1); commit(true);
+    } else if (act === "up" || act === "down") {
+      const j = act === "up" ? i - 1 : i + 1; const arr = state[kind];
+      if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; commit(true);
+    } else if (act === "clear") {
+      if (b.dataset.armed === "1") { state = blank(); openGroups.personal = true; commit(true); toast("ล้างข้อมูลแล้ว เริ่มกรอกได้เลย"); }
+      else {
+        b.dataset.armed = "1"; const old = b.textContent; b.textContent = "กดอีกครั้งเพื่อยืนยันการล้าง";
+        setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = old; } }, 3500);
+      }
+    } else if (act === "photo") { $("#photo-input").click(); }
+    else if (act === "photo-del") { state.photo = null; commit(true); }
+    else if (act === "json-save") { saveJson(); }
+    else if (act === "json-load") { $("#json-input").click(); }
+  }
+  function commit(rerenderForm) {
+    persist(); if (rerenderForm) { const y = $("#form").scrollTop; renderForm(); $("#form").scrollTop = y; } renderPreview();
+  }
+
+  /* ---------- photo: crop to 3:4 and shrink ---------- */
+  $("#photo-input").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0]; ev.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const W = 360, H = 480, ratio = 3 / 4;
+        let sw = img.width, sh = img.height, sx = 0, sy = 0;
+        if (sw / sh > ratio) { sw = sh * ratio; sx = (img.width - sw) / 2; } else { sh = sw / ratio; sy = Math.max(0, (img.height - sh) * 0.3); }
+        const c = document.createElement("canvas"); c.width = W; c.height = H;
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+        state.photo = c.toDataURL("image/jpeg", 0.88); commit(true);
+      };
+      img.onerror = () => toast("เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ .jpg หรือ .png");
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* ---------- preview ---------- */
+  let pvTimer = null;
+  function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 120); }
+
+  function renderPreview() {
+    const s = state, L = LABELS[s.lang], th = s.lang === "th";
+    const sheet = $("#sheet");
+    sheet.style.setProperty("--ra", accentHex());
+    const contact = [s.phone, s.email, s.location, s.link].filter((x) => x && x.trim()).map((x) => `<span>${esc(x)}</span>`).join("");
+    const h = (t) => `<h2 class="r-h${th ? " th" : ""}" data-blk="k">${esc(t)}</h2>`;
+    let html = `<header class="r-head" data-blk="b"><div class="r-id">
+        <h1 class="r-name">${s.name ? esc(s.name) : '<span class="r-empty">ชื่อ–นามสกุล</span>'}</h1>
+        ${s.title ? `<div class="r-title">${esc(s.title)}</div>` : ""}
+        ${contact ? `<div class="r-contact">${contact}</div>` : ""}
+      </div>${s.photo ? `<img class="r-photo" src="${s.photo}" alt="">` : ""}</header>`;
+
+    if (s.summary && s.summary.trim()) html += `<section class="r-sec">${h(L.summary)}<p class="r-p" data-blk="b">${esc(s.summary.trim())}</p></section>`;
+
+    const exps = s.exp.filter((e) => e.role || e.company || e.bullets);
+    if (exps.length) {
+      html += `<section class="r-sec">${h(L.exp)}` + exps.map((e) => {
+        const org = [e.company, e.place].filter(Boolean).join(", ");
+        const bl = lines(e.bullets);
+        return `<div class="r-entry"><div data-blk="k"><div class="r-top"><span class="r-role">${esc(e.role)}</span><span class="r-when">${esc(range(e.sm, e.sy, e.em, e.ey, e.current))}</span></div>
+          ${org ? `<div class="r-org">${esc(org)}</div>` : ""}</div>
+          ${bl.length ? `<ul class="r-list">${bl.map((x) => `<li data-blk="b">${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
+      }).join("") + `</section>`;
+    }
+
+    const edus = s.edu.filter((e) => e.degree || e.school);
+    if (edus.length) {
+      html += `<section class="r-sec">${h(L.edu)}` + edus.map((e) => {
+        const when = [e.sy ? fmtDate("", e.sy) : "", e.ey ? fmtDate("", e.ey) : ""].filter(Boolean).join(" – ");
+        return `<div class="r-entry" data-blk="b"><div class="r-top"><span class="r-role">${esc(e.degree)}</span><span class="r-when">${esc(when)}</span></div>
+          <div class="r-org">${esc([e.school, e.detail].filter(Boolean).join(" · "))}</div></div>`;
+      }).join("") + `</section>`;
+    }
+
+    const skills = String(s.skills || "").split(/[,\n]+/).map((x) => x.trim()).filter(Boolean);
+    if (skills.length || (s.languages && s.languages.trim())) {
+      html += `<section class="r-sec">${h(L.skills)}<dl class="r-kv">` +
+        (skills.length ? `<dt data-blk="b">${esc(L.skillLbl)}</dt><dd>${esc(skills.join(" · "))}</dd>` : "") +
+        (s.languages && s.languages.trim() ? `<dt data-blk="b">${esc(L.langLbl)}</dt><dd>${esc(s.languages.trim())}</dd>` : "") +
+        `</dl></section>`;
+    }
+
+    const certs = s.certs.filter((c) => c.name);
+    if (certs.length) {
+      html += `<section class="r-sec">${h(L.certs)}<ul class="r-list">` + certs.map((c) => {
+        const tail = [c.org, c.year ? fmtDate("", c.year) : ""].filter(Boolean).join(", ");
+        return `<li data-blk="b"><b>${esc(c.name)}</b>${tail ? " — " + esc(tail) : ""}</li>`;
+      }).join("") + `</ul></section>`;
+    }
+
+    sheet.innerHTML = html;
+    fitSheet();
+    markBreaks();
+  }
+
+  let scale = 1;
+  function fitSheet() {
+    const stage = $("#stage"), box = $("#sheet-box"), sheet = $("#sheet");
+    const avail = stage.clientWidth - 32;
+    scale = Math.min(1, Math.max(0.3, avail / SHEET_W));
+    sheet.style.transform = `scale(${scale})`;
+    box.style.width = SHEET_W * scale + "px";
+    box.style.height = sheet.offsetHeight * scale + "px";
+  }
+
+  /* page cuts in unscaled sheet px, avoiding splitting a line/entry */
+  function computeCuts() {
+    const sheet = $("#sheet"); const top0 = sheet.getBoundingClientRect().top;
+    const blocks = [...sheet.querySelectorAll("[data-blk]")].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { top: (r.top - top0) / scale, bottom: (r.bottom - top0) / scale, keep: el.dataset.blk === "k" };
+    }).sort((a, b) => a.top - b.top);
+    const end = blocks.reduce((m, b) => Math.max(m, b.bottom), 0);
+    const cuts = []; let start = 0; let limit = PAGE_H - M_BOT;
+    let guard = 0;
+    while (end > limit && guard++ < 30) {
+      let cut = limit;
+      const straddle = blocks.filter((b) => b.top < limit && b.bottom > limit);
+      if (straddle.length) cut = Math.min(...straddle.map((b) => b.top));
+      const before = blocks.filter((b) => b.bottom <= cut + 0.5).sort((a, b) => b.bottom - a.bottom)[0];
+      if (before && before.keep && before.top > start + 60) cut = before.top;
+      if (cut <= start + 60) cut = limit;
+      cut = Math.floor(cut - 2);
+      cuts.push(cut); start = cut; limit = start + (PAGE_H - M_TOP - M_BOT);
+    }
+    return cuts;
+  }
+  function markBreaks() {
+    const sheet = $("#sheet");
+    sheet.querySelectorAll(".pbreak").forEach((e) => e.remove());
+    const cuts = computeCuts();
+    cuts.forEach((c, i) => {
+      const d = document.createElement("div"); d.className = "pbreak"; d.style.top = c + "px";
+      d.innerHTML = `<span>หน้า ${i + 2}</span>`; sheet.appendChild(d);
+    });
+    $("#meta-pages").textContent = (cuts.length + 1) + " หน้า" + (cuts.length ? " · เรซูเม่ที่ดีมักไม่เกิน 2 หน้า" : "");
+    if (cuts.length) { const need = cuts[cuts.length - 1] + PAGE_H - M_TOP; sheet.style.minHeight = Math.max(PAGE_H, Math.ceil(need)) + "px"; }
+    else sheet.style.minHeight = PAGE_H + "px";
+    $("#sheet-box").style.height = sheet.offsetHeight * scale + "px";
+  }
+
+  /* ---------- downloads ---------- */
+  let dlPromise = null;
+  function getDownloads() {
+    if (!dlPromise) dlPromise = (window.claude && typeof window.claude.use === "function") ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+    return dlPromise;
+  }
+  async function offerFile(filename, blob) {
+    const dl = await getDownloads();
+    if (dl) {
+      try { await dl.save({ filename, data: blob }); toast("บันทึกไฟล์ " + filename + " แล้ว"); }
+      catch (e) {
+        const code = e && e.code;
+        if (code === "declined") toast("ยกเลิกการบันทึกไฟล์");
+        else if (code === "rate_limited") toast("มีหน้าต่างบันทึกเปิดอยู่แล้ว ลองอีกครั้งในอีกสักครู่");
+        else toast("บันทึกไฟล์ในหน้านี้ไม่ได้ (" + (code || "unavailable") + ")");
+      }
+      return;
+    }
+    if (window.claude) { toast("ดาวน์โหลดไฟล์ในมุมมองนี้ไม่ได้ ลองเข้าสู่ระบบ Claude แล้วเปิดลิงก์อีกครั้ง"); return; }
+    try {
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (e) { toast("เบราว์เซอร์นี้ไม่อนุญาตให้ดาวน์โหลดไฟล์"); }
+  }
+  function baseName() {
+    const n = (state.name || "Resume").trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_");
+    return "Resume_" + (n || "draft");
+  }
+  function busy(btn, on, label) {
+    btn.disabled = on;
+    if (on) { btn.dataset.label = btn.innerHTML; btn.textContent = label; } else if (btn.dataset.label) { btn.innerHTML = btn.dataset.label; }
+  }
+
+  function saveJson() {
+    const data = JSON.stringify(Object.assign({}, state, { isSample: false, _app: "resume-desk", _v: 1 }), null, 2);
+    offerFile(baseName() + ".json", new Blob([data], { type: "application/json" }));
+  }
+  $("#json-input").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || typeof d !== "object" || !Array.isArray(d.exp)) throw new Error("shape");
+        state = Object.assign(blank(), d, { isSample: false });
+        aiCloseAll();
+        ["exp", "edu", "certs"].forEach((k) => { if (!Array.isArray(state[k])) state[k] = []; });
+        commit(true); toast("เปิดข้อมูลจาก " + file.name + " แล้ว");
+      } catch (e) { toast("ไฟล์นี้ไม่ใช่ไฟล์ข้อมูลของ Resume Desk"); }
+    };
+    r.readAsText(file);
+  });
+
+  /* ---------- PDF ---------- */
+  async function exportPdf() {
+    const btn = $("#btn-pdf");
+    if (!window.html2canvas || !window.jspdf) { toast("โหลดตัวสร้าง PDF ไม่สำเร็จ ลองรีเฟรชหน้า"); return; }
+    busy(btn, true, "กำลังสร้าง PDF…");
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      renderPreview();
+      const cuts = computeCuts();
+      const sheet = $("#sheet");
+      const fullH = sheet.offsetHeight;
+      const S = 2;
+      const canvas = await window.html2canvas(sheet, {
+        scale: S, backgroundColor: "#ffffff", useCORS: true, logging: false, width: SHEET_W, height: fullH, windowWidth: 1400,
+        onclone: (doc) => {
+          const s = doc.getElementById("sheet"); s.style.transform = "none"; s.style.boxShadow = "none"; s.style.position = "relative";
+          const b = doc.getElementById("sheet-box"); b.style.width = SHEET_W + "px"; b.style.height = "auto"; b.style.overflow = "visible";
+          doc.querySelectorAll(".pbreak").forEach((e) => e.remove());
+          const w = doc.getElementById("work"); if (w) w.setAttribute("data-view", "preview");
+        }
+      });
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+      const bounds = [0].concat(cuts);
+      for (let p = 0; p < bounds.length; p++) {
+        const src = bounds[p];
+        const dstTop = p === 0 ? 0 : M_TOP;
+        const srcEnd = p + 1 < bounds.length ? bounds[p + 1] : Math.min(fullH, src + PAGE_H - dstTop);
+        const hPx = Math.max(1, srcEnd - src);
+        const pc = document.createElement("canvas"); pc.width = SHEET_W * S; pc.height = PAGE_H * S;
+        const g = pc.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, pc.width, pc.height);
+        g.drawImage(canvas, 0, src * S, SHEET_W * S, hPx * S, 0, dstTop * S, SHEET_W * S, hPx * S);
+        if (p > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(pc.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      }
+      pdf.setProperties({ title: (state.name || "Resume") + " — Resume" });
+      await offerFile(baseName() + ".pdf", pdf.output("blob"));
+    } catch (e) {
+      console.error(e); toast("สร้าง PDF ไม่สำเร็จ: " + (e && e.message ? e.message : "ไม่ทราบสาเหตุ"));
+    } finally { busy(btn, false); }
+  }
+
+  /* ---------- Word ---------- */
+  function dataUrlBytes(url) {
+    const b64 = url.split(",")[1] || ""; const bin = atob(b64); const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out;
+  }
+  async function exportDocx() {
+    const btn = $("#btn-docx");
+    const D = window.docx;
+    if (!D) { toast("โหลดตัวสร้างไฟล์ Word ไม่สำเร็จ ลองรีเฟรชหน้า"); return; }
+    busy(btn, true, "กำลังสร้าง Word…");
+    try {
+      const s = state, L = LABELS[s.lang], th = s.lang === "th";
+      const color = accentHex().replace("#", "");
+      const FONT = { ascii: "Calibri", hAnsi: "Calibri", cs: "Leelawadee UI", eastAsia: "Calibri" };
+      const MARGIN = 850, PAGE_W = 11906, CW = PAGE_W - MARGIN * 2;
+      const run = (text, o) => new D.TextRun(Object.assign({ text: text, font: FONT }, o || {}));
+      const heading = (t) => new D.Paragraph({
+        children: [run(t, { bold: true, color, size: th ? 26 : 22, allCaps: !th, characterSpacing: th ? 0 : 20 })],
+        border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color, space: 2 } },
+        spacing: { before: 280, after: 100 }, keepNext: true
+      });
+      const body = [];
+
+      const idParas = [];
+      idParas.push(new D.Paragraph({ children: [run(s.name || "Your Name", { bold: true, size: 44, color })], spacing: { after: 40 } }));
+      if (s.title) idParas.push(new D.Paragraph({ children: [run(s.title, { size: 25, color: "3C434B" })], spacing: { after: 100 } }));
+      const contact = [s.phone, s.email, s.location, s.link].filter((x) => x && x.trim());
+      if (contact.length) {
+        const kids = [];
+        contact.forEach((c, i) => { if (i) kids.push(run("   |   ", { color: "B5BCC4", size: 20 })); kids.push(run(c, { size: 20, color: "4A525B" })); });
+        idParas.push(new D.Paragraph({ children: kids }));
+      }
+      if (s.photo) {
+        const PW = 1900;
+        const none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" };
+        const cellBorders = { top: none, bottom: none, left: none, right: none };
+        body.push(new D.Table({
+          width: { size: CW, type: D.WidthType.DXA }, columnWidths: [CW - PW, PW],
+          borders: D.TableBorders.NONE,
+          rows: [new D.TableRow({ children: [
+            new D.TableCell({ children: idParas, borders: cellBorders, width: { size: CW - PW, type: D.WidthType.DXA }, verticalAlign: D.VerticalAlign.TOP }),
+            new D.TableCell({ borders: cellBorders, width: { size: PW, type: D.WidthType.DXA }, children: [
+              new D.Paragraph({ alignment: D.AlignmentType.RIGHT, children: [new D.ImageRun({ data: dataUrlBytes(s.photo), transformation: { width: 96, height: 128 } })] })
+            ] })
+          ] })]
+        }));
+      } else { idParas.forEach((p) => body.push(p)); }
+
+      if (s.summary && s.summary.trim()) {
+        body.push(heading(L.summary));
+        body.push(new D.Paragraph({ children: [run(s.summary.trim())], spacing: { after: 60, line: 290 } }));
+      }
+      const exps = s.exp.filter((e) => e.role || e.company || e.bullets);
+      if (exps.length) {
+        body.push(heading(L.exp));
+        exps.forEach((e, idx) => {
+          body.push(new D.Paragraph({
+            tabStops: [{ type: D.TabStopType.RIGHT, position: CW }], keepNext: true, spacing: { before: idx ? 200 : 60 },
+            children: [run(e.role || "", { bold: true, size: 23 }), new D.TextRun({ children: [new D.Tab()] }), run(range(e.sm, e.sy, e.em, e.ey, e.current), { color: "5A626B", size: 20 })]
+          }));
+          const org = [e.company, e.place].filter(Boolean).join(", ");
+          if (org) body.push(new D.Paragraph({ children: [run(org, { italics: true, color: "4A525B" })], keepNext: true, spacing: { after: 40 } }));
+          lines(e.bullets).forEach((b) => body.push(new D.Paragraph({ children: [run(b)], bullet: { level: 0 }, spacing: { after: 30 } })));
+        });
+      }
+      const edus = s.edu.filter((e) => e.degree || e.school);
+      if (edus.length) {
+        body.push(heading(L.edu));
+        edus.forEach((e, idx) => {
+          const when = [e.sy ? fmtDate("", e.sy) : "", e.ey ? fmtDate("", e.ey) : ""].filter(Boolean).join(" – ");
+          body.push(new D.Paragraph({
+            tabStops: [{ type: D.TabStopType.RIGHT, position: CW }], keepNext: true, spacing: { before: idx ? 160 : 60 },
+            children: [run(e.degree || "", { bold: true, size: 23 }), new D.TextRun({ children: [new D.Tab()] }), run(when, { color: "5A626B", size: 20 })]
+          }));
+          const sub = [e.school, e.detail].filter(Boolean).join(" · ");
+          if (sub) body.push(new D.Paragraph({ children: [run(sub, { italics: true, color: "4A525B" })] }));
+        });
+      }
+      const skills = String(s.skills || "").split(/[,\n]+/).map((x) => x.trim()).filter(Boolean);
+      if (skills.length || (s.languages && s.languages.trim())) {
+        body.push(heading(L.skills));
+        const TAB = 1700;
+        if (skills.length) body.push(new D.Paragraph({ tabStops: [{ type: D.TabStopType.LEFT, position: TAB }], indent: { left: TAB, hanging: TAB }, spacing: { after: 40 },
+          children: [run(L.skillLbl, { bold: true }), new D.TextRun({ children: [new D.Tab()] }), run(skills.join(" · "))] }));
+        if (s.languages && s.languages.trim()) body.push(new D.Paragraph({ tabStops: [{ type: D.TabStopType.LEFT, position: TAB }], indent: { left: TAB, hanging: TAB },
+          children: [run(L.langLbl, { bold: true }), new D.TextRun({ children: [new D.Tab()] }), run(s.languages.trim())] }));
+      }
+      const certs = s.certs.filter((c) => c.name);
+      if (certs.length) {
+        body.push(heading(L.certs));
+        certs.forEach((c) => {
+          const tail = [c.org, c.year ? fmtDate("", c.year) : ""].filter(Boolean).join(", ");
+          const kids = [run(c.name, { bold: true })]; if (tail) kids.push(run(" — " + tail));
+          body.push(new D.Paragraph({ children: kids, bullet: { level: 0 }, spacing: { after: 30 } }));
+        });
+      }
+
+      const doc = new D.Document({
+        creator: s.name || "Resume Desk", title: (s.name || "Resume") + " — Resume",
+        styles: { default: { document: { run: { font: FONT, size: 21, color: "23272C" }, paragraph: { spacing: { line: 276 } } } } },
+        sections: [{ properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN } } }, children: body }]
+      });
+      const blob = await D.Packer.toBlob(doc);
+      await offerFile(baseName() + ".docx", blob);
+    } catch (e) {
+      console.error(e); toast("สร้างไฟล์ Word ไม่สำเร็จ: " + (e && e.message ? e.message : "ไม่ทราบสาเหตุ"));
+    } finally { busy(btn, false); }
+  }
+
+  /* ---------- top bar ---------- */
+  function renderBar() {
+    document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
+    $("#swatches").innerHTML = ACCENTS.map((a) => `<button type="button" class="sw" data-accent="${a.id}" style="background:${a.hex}" aria-label="${a.name}" title="${a.name}" aria-pressed="${a.id === state.accent}"></button>`).join("");
+  }
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { state.lang = b.dataset.lang; renderBar(); commit(false); }));
+  $("#swatches").addEventListener("click", (ev) => { const b = ev.target.closest("[data-accent]"); if (!b) return; state.accent = b.dataset.accent; renderBar(); commit(false); });
+  $("#btn-pdf").addEventListener("click", exportPdf);
+  $("#btn-docx").addEventListener("click", exportDocx);
+
+  function setView(v) {
+    $("#work").dataset.view = v;
+    $("#tab-form").setAttribute("aria-selected", String(v === "form"));
+    $("#tab-preview").setAttribute("aria-selected", String(v === "preview"));
+    if (v === "preview") { fitSheet(); markBreaks(); }
+  }
+  $("#tab-form").addEventListener("click", () => setView("form"));
+  $("#tab-preview").addEventListener("click", () => setView("preview"));
+
+  const form = $("#form");
+  form.addEventListener("input", onInput);
+  form.addEventListener("change", onInput);
+  form.addEventListener("click", onClick);
+  form.addEventListener("toggle", (ev) => { const d = ev.target; if (d.matches && d.matches("details.grp")) openGroups[d.dataset.key] = d.open; }, true);
+
+  if (window.ResizeObserver) new ResizeObserver(() => { fitSheet(); $("#sheet-box").style.height = $("#sheet").offsetHeight * scale + "px"; }).observe($("#stage"));
+  window.addEventListener("resize", () => { fitSheet(); });
+
+  renderBar(); renderForm(); renderPreview();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitSheet(); markBreaks(); });
+  getDownloads();
+})();
+</script>
+</body>
+</html>
