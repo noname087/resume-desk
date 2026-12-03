@@ -186,6 +186,22 @@ a.btn { text-decoration: none; color: inherit; }
 .ai-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .ai-err { color: var(--danger); }
 
+/* job-post match */
+.ats-score { display: flex; align-items: center; gap: 12px; }
+.ats-ring { --p: 0; width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: conic-gradient(var(--ats-c, var(--accent)) calc(var(--p) * 1%), var(--line) 0); }
+.ats-ring b { width: 50px; height: 50px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; font-size: 15px; }
+.ats-score p { margin: 0; line-height: 1.5; font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; border: 1px solid var(--line); background: var(--panel); }
+.chip.hit { border-color: var(--ok); color: var(--ok); }
+.chip.miss { border-color: var(--danger); color: var(--danger); }
+.chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 0 0 2px; font-weight: 700; font-size: 14px; line-height: 1; }
+.ats-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin: 2px 0 -4px; }
+.r-letter p { margin: 0 0 12px; }
+.r-letter .r-meta { margin-bottom: 18px; color: #3C434B; }
+.r-letter .r-sign { margin-top: 22px; }
+
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 9px 16px; border-radius: 8px; font-size: 13px; box-shadow: var(--shadow); z-index: 10; max-width: calc(100% - 32px); }
 
 @media (max-width: 900px) {
@@ -211,8 +227,15 @@ a.btn { text-decoration: none; color: inherit; }
   <header class="bar">
     <div class="brand"><b>Resume Desk</b><span>A4 · 210 × 297 mm</span></div>
     <div class="ctrl">
-      <span class="ctrl-label">หัวข้อ</span>
-      <div class="seg" role="group" aria-label="ภาษาหัวข้อในเรซูเม่">
+      <span class="ctrl-label">เอกสาร</span>
+      <div class="seg" role="group" aria-label="เลือกเอกสาร">
+        <button type="button" id="doc-resume" data-doc="resume">เรซูเม่</button>
+        <button type="button" id="doc-cover" data-doc="cover">Cover Letter</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <span class="ctrl-label">ภาษา</span>
+      <div class="seg" role="group" aria-label="ภาษาของเอกสาร">
         <button type="button" id="lang-en" data-lang="en">English</button>
         <button type="button" id="lang-th" data-lang="th">ไทย</button>
       </div>
@@ -288,13 +311,15 @@ a.btn { text-decoration: none; color: inherit; }
       edu: [ { degree: "B.B.A. in Logistics Management", school: "Example University", sy: "2015", ey: "2019", detail: "GPA 3.21" } ],
       skills: "SAP PP / MM, MRP & capacity planning, Excel (Power Query, PivotTable), Power BI, Lean / 5S, Python (basic)",
       languages: "Thai (native), English (professional working)",
-      certs: [ { name: "Lean Six Sigma Yellow Belt", org: "Technology Promotion Association", year: "2023" } ]
+      certs: [ { name: "Lean Six Sigma Yellow Belt", org: "Technology Promotion Association", year: "2023" } ],
+      doc: "resume", job: "", cover: newCover()
     };
   }
   function blank() {
     return { isSample: false, lang: state.lang, accent: state.accent, photo: null, name: "", title: "", phone: "", email: "", location: "", link: "", summary: "",
-      exp: [newExp()], edu: [newEdu()], skills: "", languages: "", certs: [] };
+      exp: [newExp()], edu: [newEdu()], skills: "", languages: "", certs: [], doc: state.doc || "resume", job: state.job || "", cover: newCover() };
   }
+  function newCover() { return { company: "", position: "", manager: "", why: "", body: "" }; }
   function newExp() { return { role: "", company: "", place: "", sm: "", sy: "", em: "", ey: "", current: false, bullets: "" }; }
   function newEdu() { return { degree: "", school: "", sy: "", ey: "", detail: "" }; }
   function newCert() { return { name: "", org: "", year: "" }; }
@@ -302,6 +327,12 @@ a.btn { text-decoration: none; color: inherit; }
   let state = null;
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) state = JSON.parse(raw); } catch (e) { state = null; }
   if (!state || typeof state !== "object") state = sample();
+  function normalize() {
+    if (state.doc !== "cover") state.doc = "resume";
+    if (typeof state.job !== "string") state.job = "";
+    state.cover = Object.assign(newCover(), state.cover || {});
+  }
+  normalize();
 
   let saveTimer = null;
   function persist() {
@@ -312,6 +343,16 @@ a.btn { text-decoration: none; color: inherit; }
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const lines = (s) => String(s || "").split(/\n+/).map((x) => x.replace(/^[\s•\-–*]+/, "").trim()).filter(Boolean);
+  // split on commas/new lines that are not inside brackets: "Excel (Power Query, PivotTable)" stays one skill
+  const splitSkills = (t) => {
+    const out = []; let cur = "", depth = 0;
+    for (const ch of String(t || "")) {
+      if (ch === "(" || ch === "[") depth++;
+      else if ((ch === ")" || ch === "]") && depth) depth--;
+      if ((ch === "," || ch === "\n") && !depth) { out.push(cur); cur = ""; } else cur += ch;
+    }
+    out.push(cur); return out.map((x) => x.trim()).filter(Boolean);
+  };
   const accentHex = () => (ACCENTS.find((a) => a.id === state.accent) || ACCENTS[0]).hex;
 
   function fmtDate(m, y) {
@@ -518,7 +559,7 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
     window.claude.use("sample").then((fn) => { if (fn) { ai.fn = fn; setAiMode(); } }).catch(() => {});
   }
 
-  const openGroups = { personal: true, summary: true, exp: true, edu: false, skills: false, certs: false };
+  const openGroups = { cover: state.doc === "cover", ats: false, personal: state.doc !== "cover", summary: true, exp: true, edu: false, skills: false, certs: false };
   function renderForm() {
     const s = state;
     const grp = (key, title, sub, body) => `<details class="grp" data-key="${key}"${openGroups[key] ? " open" : ""}><summary>${title}<small>${sub}</small></summary><div class="grp-body">${body}</div></details>`;
@@ -574,13 +615,32 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
 
     const note = s.isSample ? `<div class="notice"><p>นี่คือ<b>ข้อมูลตัวอย่าง</b> ลองแก้ดูได้เลย หรือ <button type="button" class="linkbtn" data-act="clear">ล้างแล้วเริ่มกรอกของตัวเอง</button></p></div>` : "";
 
+    const c = s.cover;
+    const cover = `
+      <div class="row">${txt("f-cv-company", "บริษัทที่สมัคร", c.company, { ph: "เช่น Asian Parts Co., Ltd." })}${txt("f-cv-position", "ตำแหน่งที่สมัคร", c.position, { ph: s.title || "เช่น Production Planner" })}</div>
+      ${txt("f-cv-manager", "ชื่อผู้รับ (ถ้ารู้)", c.manager, { ph: s.lang === "th" ? "เว้นว่าง = ฝ่ายทรัพยากรบุคคล" : "Leave blank for “Hiring Manager”" })}
+      <div class="field"><label for="f-cv-why">ทำไมอยากทำงานที่นี่ 1–2 ประโยค</label><textarea id="f-cv-why" rows="3" placeholder="${s.lang === "th" ? "เช่น บริษัทกำลังขยายสายการผลิตรถยนต์ไฟฟ้า ซึ่งตรงกับประสบการณ์ของข้าพเจ้า" : "e.g. Your move into EV parts matches my experience planning new-model launches."}">${esc(c.why)}</textarea><span class="hint">ช่องนี้ทำให้จดหมายไม่เหมือนแม่แบบ ควรเขียนให้เฉพาะกับบริษัทนั้น</span></div>
+      <div class="field"><div class="field-top"><label for="f-cv-body">เนื้อความจดหมาย</label><button type="button" class="linkbtn" data-act="cv-reset">ร่างใหม่จากข้อมูลเรซูเม่</button></div>
+        <textarea id="f-cv-body" rows="16">${esc(c.body || coverText())}</textarea>
+        <span class="hint" id="cv-mode">${c.body ? "แก้เองแล้ว · กด “ร่างใหม่” ถ้าอยากให้สร้างจากข้อมูลอีกครั้ง" : "ร่างอัตโนมัติจากเรซูเม่และช่องด้านบน แก้ได้เลย"}</span></div>
+      ${s.doc !== "cover" ? '<button type="button" class="btn" data-act="doc-cover">ดูตัวอย่าง Cover Letter</button>' : ""}`;
+
+    const ats = `
+      <div class="field"><label for="f-job">วางประกาศรับสมัครงาน (ภาษาอังกฤษหรือไทย)</label><textarea id="f-job" rows="6" placeholder="คัดลอกรายละเอียดงานและคุณสมบัติจากประกาศมาวางที่นี่">${esc(s.job)}</textarea></div>
+      <div id="ats-out"></div>
+      <p class="hint" style="line-height:1.5">หลายบริษัทใช้ระบบ ATS คัดกรองเรซูเม่จากคำสำคัญในประกาศ ใส่คำที่ขาดเฉพาะเรื่องที่คุณทำได้จริง และใส่ไว้ในผลงานพร้อมตัวอย่างจะดีกว่าใส่แค่ในทักษะ</p>`;
+
+    const coverGrp = grp("cover", "จดหมายสมัครงาน", "COVER LETTER", cover);
     $("#form").innerHTML = note +
+      (s.doc === "cover" ? coverGrp : "") +
+      grp("ats", "เทียบกับประกาศงาน", "JOB MATCH", ats) +
       grp("personal", "ข้อมูลส่วนตัว", "PERSONAL", personal) +
       grp("summary", "สรุปคุณสมบัติ", "SUMMARY", summary) +
       grp("exp", "ประสบการณ์ทำงาน", "EXPERIENCE · " + s.exp.length, exp) +
       grp("edu", "การศึกษา", "EDUCATION · " + s.edu.length, edu) +
       grp("skills", "ทักษะและภาษา", "SKILLS", skills) +
       grp("certs", "ใบรับรองและการอบรม", "CERTIFICATES · " + s.certs.length, certs) +
+      (s.doc === "cover" ? "" : coverGrp) +
       `<div class="danger-zone">
         <button type="button" class="btn" data-act="json-save">บันทึกข้อมูล (.json)</button>
         <button type="button" class="btn" data-act="json-load">เปิดไฟล์ข้อมูล</button>
@@ -589,13 +649,20 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
       <p class="hint" style="margin-top:10px;line-height:1.5">ข้อมูลที่กรอกจะจำไว้ในเบราว์เซอร์นี้เท่านั้น ถ้าจะย้ายเครื่องหรือเก็บสำรอง ให้กด "บันทึกข้อมูล" แล้วเปิดไฟล์นั้นภายหลัง</p>
       <p class="hint ai-only ai-auto" style="margin-top:6px;line-height:1.5">ปุ่ม "เกลาภาษา" ส่งเฉพาะข้อความในช่องนั้นให้ Claude และใช้โควตาการใช้งาน Claude ของบัญชีคุณ ครั้งแรกจะมีหน้าต่างขออนุญาตก่อน</p>
       <p class="hint ai-only ai-copymode" style="margin-top:6px;line-height:1.5">ปุ่ม "เกลาภาษา" จะเตรียมคำสั่งให้คัดลอกไปวางในแชต AI ที่คุณใช้ เช่น Claude, ChatGPT หรือ Gemini แล้วนำคำตอบกลับมาวาง ข้อมูลของคุณไม่ถูกส่งไปไหนจนกว่าคุณจะวางเอง</p>`;
+    renderAts();
     s.exp.forEach((e, i) => { if (e.current) { const a = $(`#exp-${i}-em`), b = $(`#exp-${i}-ey`); if (a) a.disabled = true; if (b) b.disabled = true; } });
   }
 
   const TOP_FIELDS = { "f-name": "name", "f-title": "title", "f-phone": "phone", "f-email": "email", "f-location": "location", "f-link": "link", "f-summary": "summary", "f-skills": "skills", "f-languages": "languages" };
+  const CV_FIELDS = { "f-cv-company": "company", "f-cv-position": "position", "f-cv-manager": "manager", "f-cv-why": "why", "f-cv-body": "body" };
   function onInput(ev) {
     const el = ev.target; const id = el.id; if (!id) return;
-    if (TOP_FIELDS[id]) { state[TOP_FIELDS[id]] = el.value; }
+    if (id === "f-job") { state.job = el.value; persist(); renderAts(); return; }
+    if (CV_FIELDS[id]) {
+      state.cover[CV_FIELDS[id]] = id === "f-cv-body" && el.value.trim() === coverText().trim() ? "" : el.value;
+      if (id === "f-cv-body") { const m = $("#cv-mode"); if (m) m.textContent = state.cover.body ? "แก้เองแล้ว · กด “ร่างใหม่” ถ้าอยากให้สร้างจากข้อมูลอีกครั้ง" : "ร่างอัตโนมัติจากเรซูเม่และช่องด้านบน แก้ได้เลย"; }
+    }
+    else if (TOP_FIELDS[id]) { state[TOP_FIELDS[id]] = el.value; }
     else {
       const m = id.match(/^(exp|edu|certs)-(\d+)-(\w+)$/); if (!m) return;
       const item = state[m[1]][Number(m[2])]; if (!item) return;
@@ -604,7 +671,13 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
         $(`#exp-${m[2]}-em`).disabled = el.checked; $(`#exp-${m[2]}-ey`).disabled = el.checked;
       }
     }
+    syncCoverBody(el);
+    if (TOP_FIELDS[id] || /^(exp|edu|certs)-/.test(id)) scheduleAts();
     persist(); schedulePreview();
+  }
+  function syncCoverBody(src) {
+    const b = $("#f-cv-body");
+    if (b && !state.cover.body && src !== b) b.value = coverText();
   }
 
   function onClick(ev) {
@@ -631,6 +704,13 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
     } else if (act === "photo") { $("#photo-input").click(); }
     else if (act === "photo-del") { state.photo = null; commit(true); }
     else if (act === "json-save") { saveJson(); }
+    else if (act === "cv-reset") { state.cover.body = ""; commit(true); toast("ร่างจดหมายใหม่จากข้อมูลแล้ว"); }
+    else if (act === "doc-cover") { setDoc("cover"); }
+    else if (act === "ats-add") {
+      const kw = b.dataset.kw; const cur = String(state.skills || "").trim();
+      state.skills = cur ? cur.replace(/[,\s]+$/, "") + ", " + kw : kw;
+      openGroups.ats = true; openGroups.skills = true; commit(true); toast("เพิ่ม “" + kw + "” ในทักษะแล้ว");
+    }
     else if (act === "json-load") { $("#json-input").click(); }
   }
   function commit(rerenderForm) {
@@ -658,6 +738,147 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
     reader.readAsDataURL(file);
   });
 
+  /* ---------- cover letter ---------- */
+  const TH_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+  const EN_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function letterDate() {
+    const d = new Date();
+    return state.lang === "th" ? `${d.getDate()} ${TH_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}` : `${d.getDate()} ${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  function yearsOfExp() {
+    const ys = state.exp.map((e) => Number(e.sy)).filter((y) => y > 1950);
+    if (!ys.length) return 0;
+    return Math.max(0, new Date().getFullYear() - Math.min(...ys));
+  }
+  const lc1 = (t) => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+  const noDot = (t) => String(t).trim().replace(/[.。\s]+$/, "");
+  const dot = (t) => /[.!?]$/.test(t) ? t : t + ".";
+  const aAn = (w) => /^[aeiou]/i.test(w) ? "an" : "a";
+  function coverPos() { return (state.cover.position || state.title || "").trim(); }
+  function coverText() {
+    const s = state, c = s.cover, th = s.lang === "th";
+    const pos = coverPos(), co = c.company.trim(), yrs = yearsOfExp();
+    const exps = s.exp.filter((e) => e.role || e.company || e.bullets);
+    const e0 = exps[0], e1 = exps[1];
+    const b0 = e0 ? lines(e0.bullets).slice(0, 2).map(noDot) : [];
+    const b1 = e1 ? lines(e1.bullets).slice(0, 1).map(noDot) : [];
+    const skills = splitSkills(s.skills).slice(0, 4);
+    const P = [];
+    if (th) {
+      P.push(`เรียน ${c.manager.trim() || "ฝ่ายทรัพยากรบุคคล"}`);
+      let p1 = `ข้าพเจ้าขอสมัครงานในตำแหน่ง ${pos || "[ตำแหน่ง]"}${co ? ` ที่ ${co}` : ""}`;
+      if (yrs) p1 += ` ข้าพเจ้ามีประสบการณ์ทำงาน ${yrs} ปี`;
+      if (e0 && e0.role) p1 += `${e0.current ? " ปัจจุบันทำงานในตำแหน่ง" : " ล่าสุดทำงานในตำแหน่ง"} ${e0.role}${e0.company ? ` ที่ ${e0.company}` : ""}`;
+      P.push(p1);
+      if (b0.length || b1.length) P.push("ผลงานที่ผ่านมา เช่น " + b0.concat(b1).map(lc1).join(" และ "));
+      let p3 = c.why.trim();
+      if (skills.length) p3 += (p3 ? " " : "") + `ข้าพเจ้ามีทักษะด้าน ${skills.join(", ")} ซึ่งตรงกับความต้องการของตำแหน่งนี้`;
+      if (p3) P.push(p3);
+      P.push("ข้าพเจ้าหวังเป็นอย่างยิ่งว่าจะได้รับโอกาสเข้าสัมภาษณ์ เพื่อเล่าว่าข้าพเจ้าจะช่วยงานของบริษัทได้อย่างไร ขอขอบพระคุณที่สละเวลาพิจารณา");
+      P.push(`ขอแสดงความนับถือ\n${s.name || "[ชื่อ–นามสกุล]"}`);
+    } else {
+      P.push(`Dear ${c.manager.trim() || "Hiring Manager"},`);
+      let p1 = dot(`I am writing to apply for the ${pos || "[position]"} position${co ? ` at ${co}` : ""}`);
+      if (yrs || (e0 && e0.role)) {
+        p1 += " I bring" + (yrs ? ` ${yrs} year${yrs > 1 ? "s" : ""} of hands-on experience` : " hands-on experience");
+        if (e0 && e0.role) p1 += ` and ${e0.current ? "currently work" : "most recently worked"} as ${aAn(e0.role)} ${e0.role}${e0.company ? ` at ${e0.company}` : ""}`;
+        p1 = dot(p1);
+      }
+      P.push(p1);
+      let p2 = "";
+      if (b0.length) p2 += dot(`${e0.current ? "In my current role" : "In my most recent role"}, I ${b0.map(lc1).join(", and ")}`);
+      if (b1.length) p2 += (p2 ? " " : "") + dot(`Before that${e1.role ? `, as ${aAn(e1.role)} ${e1.role}` : ""}${e1.company ? ` at ${e1.company}` : ""}, I ${lc1(b1[0])}`);
+      if (p2) P.push(p2);
+      let p3 = c.why.trim();
+      if (skills.length) p3 += (p3 ? " " : "") + `My skills in ${skills.slice(0, -1).join(", ")}${skills.length > 1 ? " and " : ""}${skills[skills.length - 1]} match what this role needs.`;
+      if (p3) P.push(p3);
+      P.push("I would welcome the chance to discuss how I can contribute to your team. Thank you for your time and consideration.");
+      P.push(`Sincerely,\n${s.name || "[Your name]"}`);
+    }
+    return P.join("\n\n");
+  }
+  function coverBody() { return state.cover.body || coverText(); }
+
+  /* ---------- job-post keyword match ---------- */
+  // [shown, ...forms that count as the same thing]
+  const KW = [
+    ["production planning", "production plan", "วางแผนการผลิต"], ["master production schedule", "mps"], ["MRP", "material requirements planning", "material requirement planning"],
+    ["capacity planning", "capacity"], ["S&OP", "sales and operations planning", "sales & operations planning"], ["demand forecasting", "demand forecast", "forecasting", "forecast"],
+    ["inventory management", "inventory control", "inventory", "สินค้าคงคลัง", "สต็อก"], ["safety stock"], ["lead time"], ["BOM", "bill of materials", "bill of material"],
+    ["scheduling", "schedule"], ["material planning", "material control", "วางแผนวัตถุดิบ"], ["kanban"], ["JIT", "just in time", "just-in-time"], ["lean", "lean manufacturing"], ["5S"], ["kaizen"],
+    ["six sigma", "lean six sigma"], ["OEE"], ["takt time"], ["line balancing"], ["continuous improvement"], ["cost reduction", "cost saving"], ["root cause", "root cause analysis", "rca"],
+    ["8D"], ["PDCA"], ["TPS", "toyota production system"], ["ISO 9001"], ["IATF 16949", "iatf"], ["ISO 14001"],
+    ["ERP"], ["SAP", "sap pp", "sap mm"], ["SAP PP"], ["SAP MM"], ["Oracle"], ["AS/400", "as400"], ["WMS", "warehouse management system"],
+    ["Excel", "microsoft excel", "ms excel"], ["VLOOKUP", "xlookup"], ["PivotTable", "pivot table", "pivot"], ["Power Query"], ["Power BI", "powerbi"], ["Power Apps"], ["Power Automate"], ["VBA", "macro"], ["Python"], ["SQL"],
+    ["data analysis", "data analytics", "analyze data", "analyse data"], ["dashboard"], ["KPI", "kpis"], ["report", "reporting"],
+    ["supply chain", "ซัพพลายเชน"], ["logistics", "โลจิสติกส์"], ["warehouse", "warehousing", "คลังสินค้า"], ["procurement", "purchasing", "จัดซื้อ"], ["supplier", "vendor"], ["import", "export", "customs"], ["incoterms"],
+    ["automotive", "ยานยนต์"], ["manufacturing", "production", "การผลิต"], ["quality", "qc", "qa", "คุณภาพ"],
+    ["project management", "project"], ["stakeholder"], ["negotiation"], ["communication", "การสื่อสาร"], ["teamwork", "team player"], ["leadership", "lead a team", "led a team"], ["problem solving", "problem-solving"],
+    ["presentation"], ["English", "ภาษาอังกฤษ"], ["TOEIC"], ["Japanese", "ภาษาญี่ปุ่น", "jlpt"], ["Chinese", "ภาษาจีน"], ["driving license", "ใบขับขี่"]
+  ];
+  const STOP = new Set("a an the and or of to in on for with by at from as is are be been being will would can could should must may this that these those it its we our you your they their he she his her them us i me my not no yes all any each other such than then there here also into over under within more most less very per via etc about across after before during including include includes able ability experience experienced years year least minimum plus strong good excellent knowledge skill skills work working job role position candidate candidates applicant requirement requirements required require responsibilities responsibility qualification qualifications preferred prefer degree bachelor bachelors master field related relevant company team new well both based using use used make ensure support provide manage managing management handle including others other who what when where which while prepare prepares preparing monitor monitoring coordinate coordinating drive driving activities activity review reviews level levels run runs daily weekly monthly time apply join looking hiring salary benefits location office ".split(/\s+/));
+  const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function kwRe(form) {
+    const f = form.toLowerCase();
+    if (/[฀-๿]/.test(f)) return new RegExp(reEsc(f));
+    return new RegExp("(^|[^a-z0-9])" + reEsc(f).replace(/\\ |\s+/g, "[\\s\\-]+") + "(?=$|[^a-z0-9])", "i");
+  }
+  const kwCache = new Map();
+  function has(text, forms) {
+    return forms.some((f) => { let r = kwCache.get(f); if (!r) { r = kwRe(f); kwCache.set(f, r); } return r.test(text); });
+  }
+  function resumeText() {
+    const s = state;
+    return [s.title, s.summary, s.skills, s.languages, ...s.exp.map((e) => [e.role, e.company, e.bullets].join(" ")), ...s.edu.map((e) => [e.degree, e.school, e.detail].join(" ")), ...s.certs.map((c) => [c.name, c.org].join(" "))].join("\n").toLowerCase();
+  }
+  function atsAnalyze(job) {
+    const jt = String(job || "").toLowerCase();
+    if (jt.trim().length < 30) return null;
+    const rt = resumeText();
+    const found = [], covered = new Set();
+    KW.forEach((k) => {
+      if (!has(jt, k)) return;
+      // a broader entry is skipped when a more specific one already matched the same words
+      if (found.some((f) => f.forms.some((x) => k.some((y) => y.toLowerCase() === x.toLowerCase())))) return;
+      found.push({ label: k[0], forms: k, hit: has(rt, k) });
+      k.forEach((f) => f.toLowerCase().split(/[\s/&-]+/).forEach((w) => covered.add(w)));
+    });
+    // other repeated words in the post
+    const freq = new Map();
+    (jt.match(/[a-z][a-z0-9+#.\-]{2,}/g) || []).forEach((w) => {
+      w = w.replace(/[.\-]+$/, "");
+      if (w.length < 3 || STOP.has(w) || covered.has(w) || /^\d/.test(w)) return;
+      freq.set(w, (freq.get(w) || 0) + 1);
+    });
+    const extra = [...freq.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8)
+      .map(([w]) => ({ label: w, forms: [w], hit: has(rt, [w]) }));
+    const all = found.concat(extra);
+    const hits = all.filter((x) => x.hit).length;
+    return { all, hits, pct: all.length ? Math.round((hits / all.length) * 100) : 0 };
+  }
+  let atsTimer = null;
+  function scheduleAts() { clearTimeout(atsTimer); atsTimer = setTimeout(renderAts, 250); }
+  function renderAts() {
+    const out = $("#ats-out"); if (!out) return;
+    const r = atsAnalyze(state.job);
+    if (!r) { out.innerHTML = state.job.trim() ? '<p class="hint">วางประกาศให้ยาวกว่านี้อีกนิด</p>' : ""; return; }
+    if (!r.all.length) { out.innerHTML = '<p class="hint">ไม่พบคำสำคัญที่รู้จักในประกาศนี้</p>'; return; }
+    const col = r.pct >= 75 ? "var(--ok)" : r.pct >= 50 ? "#B7791F" : "var(--danger)";
+    const msg = r.pct >= 75 ? "ตรงกับประกาศดีมาก" : r.pct >= 50 ? "พอใช้ ลองเติมคำที่ขาดซึ่งคุณทำได้จริง" : "ยังตรงน้อย ปรับสรุปตัวเองและผลงานให้ใช้คำเดียวกับประกาศ";
+    const hit = r.all.filter((x) => x.hit), miss = r.all.filter((x) => !x.hit);
+    out.innerHTML = `<div class="ats-score"><div class="ats-ring" style="--p:${r.pct};--ats-c:${col}"><b>${r.pct}%</b></div><p><b>พบในเรซูเม่ ${r.hits} จาก ${r.all.length} คำสำคัญ</b><br>${msg}</p></div>
+      ${miss.length ? `<div class="ats-sub">ยังไม่มีในเรซูเม่ · กด + เพื่อเพิ่มในทักษะ</div><div class="chips">${miss.map((x) => `<span class="chip miss">${esc(x.label)}<button type="button" data-act="ats-add" data-kw="${esc(x.label)}" aria-label="เพิ่ม ${esc(x.label)} ในทักษะ">+</button></span>`).join("")}</div>` : ""}
+      ${hit.length ? `<div class="ats-sub">มีแล้ว</div><div class="chips">${hit.map((x) => `<span class="chip hit">✓ ${esc(x.label)}</span>`).join("")}</div>` : ""}`;
+  }
+
+  /* ---------- document switch ---------- */
+  function setDoc(d) {
+    state.doc = d === "cover" ? "cover" : "resume";
+    openGroups.cover = state.doc === "cover";
+    renderBar(); commit(true);
+    if (state.doc === "cover") { const f = $("#form"); if (f) f.scrollTop = 0; }
+  }
+
   /* ---------- preview ---------- */
   let pvTimer = null;
   function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 120); }
@@ -667,6 +888,22 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
     const sheet = $("#sheet");
     sheet.style.setProperty("--ra", accentHex());
     const contact = [s.phone, s.email, s.location, s.link].filter((x) => x && x.trim()).map((x) => `<span>${esc(x)}</span>`).join("");
+    if (s.doc === "cover") {
+      const c = s.cover, pos = coverPos();
+      const to = [c.manager.trim() || (th ? "ฝ่ายทรัพยากรบุคคล" : "Hiring Manager"), c.company.trim()].filter(Boolean);
+      const paras = coverBody().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+      sheet.innerHTML = `<header class="r-head" data-blk="b"><div class="r-id">
+          <h1 class="r-name">${s.name ? esc(s.name) : '<span class="r-empty">ชื่อ–นามสกุล</span>'}</h1>
+          ${s.title ? `<div class="r-title">${esc(s.title)}</div>` : ""}
+          ${contact ? `<div class="r-contact">${contact}</div>` : ""}</div></header>
+        <section class="r-sec r-letter" style="border-top:1.5px solid var(--ra);padding-top:22px">
+          <div class="r-meta" data-blk="b">${esc(letterDate())}<br><br>${to.map(esc).join("<br>")}</div>
+          ${pos ? `<p data-blk="b"><b>${th ? "เรื่อง ขอสมัครงานตำแหน่ง " : "Re: Application for "}${esc(pos)}</b></p>` : ""}
+          ${paras.map((p, i) => `<p data-blk="b"${i === paras.length - 1 ? ' class="r-sign"' : ""}>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}
+        </section>`;
+      fitSheet(); markBreaks();
+      return;
+    }
     const h = (t) => `<h2 class="r-h${th ? " th" : ""}" data-blk="k">${esc(t)}</h2>`;
     let html = `<header class="r-head" data-blk="b"><div class="r-id">
         <h1 class="r-name">${s.name ? esc(s.name) : '<span class="r-empty">ชื่อ–นามสกุล</span>'}</h1>
@@ -696,7 +933,7 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
       }).join("") + `</section>`;
     }
 
-    const skills = String(s.skills || "").split(/[,\n]+/).map((x) => x.trim()).filter(Boolean);
+    const skills = splitSkills(s.skills);
     if (skills.length || (s.languages && s.languages.trim())) {
       html += `<section class="r-sec">${h(L.skills)}<dl class="r-kv">` +
         (skills.length ? `<dt data-blk="b">${esc(L.skillLbl)}</dt><dd>${esc(skills.join(" · "))}</dd>` : "") +
@@ -790,7 +1027,7 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
   }
   function baseName() {
     const n = (state.name || "Resume").trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_");
-    return "Resume_" + (n || "draft");
+    return (state.doc === "cover" ? "CoverLetter_" : "Resume_") + (n || "draft");
   }
   function busy(btn, on, label) {
     btn.disabled = on;
@@ -808,7 +1045,7 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
       try {
         const d = JSON.parse(r.result);
         if (!d || typeof d !== "object" || !Array.isArray(d.exp)) throw new Error("shape");
-        state = Object.assign(blank(), d, { isSample: false });
+        state = Object.assign(blank(), d, { isSample: false }); normalize();
         aiCloseAll();
         ["exp", "edu", "certs"].forEach((k) => { if (!Array.isArray(state[k])) state[k] = []; });
         commit(true); toast("เปิดข้อมูลจาก " + file.name + " แล้ว");
@@ -852,7 +1089,7 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
         if (p > 0) pdf.addPage("a4", "portrait");
         pdf.addImage(pc.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297, undefined, "FAST");
       }
-      pdf.setProperties({ title: (state.name || "Resume") + " — Resume" });
+      pdf.setProperties({ title: (state.name || "Resume") + (state.doc === "cover" ? " — Cover Letter" : " — Resume") });
       await offerFile(baseName() + ".pdf", pdf.output("blob"));
     } catch (e) {
       console.error(e); toast("สร้าง PDF ไม่สำเร็จ: " + (e && e.message ? e.message : "ไม่ทราบสาเหตุ"));
@@ -907,6 +1144,20 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
         }));
       } else { idParas.forEach((p) => body.push(p)); }
 
+      if (s.doc === "cover") {
+        body.push(new D.Paragraph({ children: [], border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color, space: 6 } }, spacing: { after: 300 } }));
+        const c = s.cover, pos = coverPos();
+        body.push(new D.Paragraph({ children: [run(letterDate())], spacing: { after: 240 } }));
+        [c.manager.trim() || (th ? "ฝ่ายทรัพยากรบุคคล" : "Hiring Manager"), c.company.trim()].filter(Boolean).forEach((t) => body.push(new D.Paragraph({ children: [run(t)] })));
+        body.push(new D.Paragraph({ children: [], spacing: { after: 200 } }));
+        if (pos) body.push(new D.Paragraph({ children: [run((th ? "เรื่อง ขอสมัครงานตำแหน่ง " : "Re: Application for ") + pos, { bold: true })], spacing: { after: 200 } }));
+        coverBody().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).forEach((p) => {
+          const parts = p.split("\n"), kids = [];
+          parts.forEach((t, i) => kids.push(run(t, i ? { break: 1 } : {})));
+          body.push(new D.Paragraph({ children: kids, spacing: { after: 200, line: 300 } }));
+        });
+      } else {
+
       if (s.summary && s.summary.trim()) {
         body.push(heading(L.summary));
         body.push(new D.Paragraph({ children: [run(s.summary.trim())], spacing: { after: 60, line: 290 } }));
@@ -937,7 +1188,7 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
           if (sub) body.push(new D.Paragraph({ children: [run(sub, { italics: true, color: "4A525B" })] }));
         });
       }
-      const skills = String(s.skills || "").split(/[,\n]+/).map((x) => x.trim()).filter(Boolean);
+      const skills = splitSkills(s.skills);
       if (skills.length || (s.languages && s.languages.trim())) {
         body.push(heading(L.skills));
         const TAB = 1700;
@@ -956,8 +1207,9 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
         });
       }
 
+      }
       const doc = new D.Document({
-        creator: s.name || "Resume Desk", title: (s.name || "Resume") + " — Resume",
+        creator: s.name || "Resume Desk", title: (s.name || "Resume") + (s.doc === "cover" ? " — Cover Letter" : " — Resume"),
         styles: { default: { document: { run: { font: FONT, size: 21, color: "23272C" }, paragraph: { spacing: { line: 276 } } } } },
         sections: [{ properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN } } }, children: body }]
       });
@@ -971,9 +1223,11 @@ Give at most 4 items in "changes", written in Thai, each under 25 words. Use an 
   /* ---------- top bar ---------- */
   function renderBar() {
     document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
+    document.querySelectorAll("[data-doc]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.doc === state.doc)));
     $("#swatches").innerHTML = ACCENTS.map((a) => `<button type="button" class="sw" data-accent="${a.id}" style="background:${a.hex}" aria-label="${a.name}" title="${a.name}" aria-pressed="${a.id === state.accent}"></button>`).join("");
   }
-  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { state.lang = b.dataset.lang; renderBar(); commit(false); }));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { state.lang = b.dataset.lang; renderBar(); commit(state.doc === "cover"); }));
+  document.querySelectorAll("[data-doc]").forEach((b) => b.addEventListener("click", () => setDoc(b.dataset.doc)));
   $("#swatches").addEventListener("click", (ev) => { const b = ev.target.closest("[data-accent]"); if (!b) return; state.accent = b.dataset.accent; renderBar(); commit(false); });
   $("#btn-pdf").addEventListener("click", exportPdf);
   $("#btn-docx").addEventListener("click", exportDocx);
